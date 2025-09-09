@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <title>Legal Trainer Chile</title>
+  <style>
+    :root {
+      --bg-start: #0ea5e9;   /* sky-500 */
+      --bg-end:   #6366f1;   /* indigo-500 */
+      --surface:  #0b1220cc; /* translucent for glass */
+      --card:     #ffffff;   /* light card */
+      --text:     #0f172a;   /* slate-900 */
+      --muted:    #64748b;   /* slate-500 */
+      --primary:  #0ea5e9;   /* sky-500 */
+      --accent:   #6366f1;   /* indigo-500 */
+      --success:  #10b981;   /* emerald-500 */
+      --warning:  #f59e0b;   /* amber-500 */
+      --danger:   #ef4444;   /* red-500 */
+      --ring:     rgba(14,165,233,.35);
+      --radius:   16px;
+      --radius-sm:12px;
+      --shadow: 0 10px 30px rgba(2, 6, 23, .15);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg-start), var(--bg-end)) fixed;
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Mobile-first app shell */
+    .app {
+      max-width: 480px; /* mobile card width */
+      margin: 0 auto;
+      padding: 24px 16px 96px; /* bottom space for action bar */
+    }
+
+    header.appbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      margin: 8px auto 16px;
+      max-width: 480px;
+      padding: 14px 16px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      backdrop-filter: saturate(180%) blur(12px);
+      background: linear-gradient(135deg, rgba(14,165,233,.85), rgba(99,102,241,.85));
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+    .logo {
+      width: 44px; height: 44px;
+      display: grid; place-items: center;
+      border-radius: 12px;
+      background: #ffffff22;
+      border: 1px solid #ffffff33;
+      font-size: 22px;
+    }
+    .titles h1 { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: .2px; }
+    .titles p  { margin: 2px 0 0; font-size: .9rem; opacity: .95; }
+
+    /* Navigation */
+    .nav-tabs {
+      display: flex;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+    .nav-tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-tab.active {
+      background: white;
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(2,6,23,.06);
+    }
+
+    .case-title {
+      font-size: 1.05rem; font-weight: 800; color: #0f172a;
+      display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+    }
+    .case-title::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, var(--primary), transparent); border-radius: 2px; }
+
+    .case-description { color: var(--muted); line-height: 1.75; }
+    .case-description p + p { margin-top: 8px; }
+
+    .section-title { font-weight: 700; margin: 14px 0 10px; color: #0b1220; }
+
+    /* Evidence grid */
+    .evidence-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 420px) {
+      .evidence-container { grid-template-columns: 1fr 1fr; }
+    }
+
+    .evidence-item {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      align-items: start;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease, background .15s ease;
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+    }
+    .evidence-item .ico { font-size: 20px; line-height: 1; }
+    .evidence-item strong { display:block; color:#0f172a; font-size:.98rem; }
+    .evidence-item p { margin:4px 0 0; color: var(--muted); font-size:.9rem; }
+    .evidence-item:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(2,6,23,.08); }
+    .evidence-item.selected {
+      background: #e0f2fe; /* sky-100 */
+      border-color: var(--primary);
+      box-shadow: 0 8px 18px rgba(14,165,233,.25);
+    }
+    .evidence-item.selected::after{
+      content: "✓"; position: absolute; top: 10px; right: 10px; font-weight: 800; color: var(--primary);
+    }
+
+    /* IRAC form */
+    .irac-grid { display: grid; gap: 12px; }
+    .irac-step h4 { margin: 0 0 6px; font-size: .9rem; font-weight: 800; color:#0b1220; }
+    textarea {
+      width: 100%;
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      font-size: .95rem;
+      line-height: 1.5;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    textarea:focus {
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+
+    /* Feedback */
+    .feedback-container { display:none; border-radius: 12px; padding: 12px 14px; border:1px solid #e2e8f0; }
+    .feedback-positive { display:block; background: #ecfdf5; border-left: 4px solid var(--success); }
+    .feedback-negative { display:block; background: #fef2f2; border-left: 4px solid var(--danger); }
+
+    /* Case selection */
+    .case-selection {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .case-option {
+      padding: 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .case-option:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(2,6,23,.08);
+    }
+    .case-option h4 {
+      margin: 0 0 8px;
+      color: var(--primary);
+    }
+    .case-option p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Sticky action bar */
+    .actionbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+      max-width: 520px; margin: 0 auto 16px; padding: 10px;
+      backdrop-filter: saturate(180%) blur(10px);
+      background: linear-gradient(180deg, #00000011, #00000022);
+      border-radius: 16px;
+    }
+    .btn {
+      appearance: none; -webkit-appearance: none; border: none; cursor: pointer;
+      border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: .95rem;
+      transition: transform .08s ease, box-shadow .15s ease, background .15s ease;
+      box-shadow: 0 8px 20px rgba(2,6,23,.15);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; }
+    .btn-secondary { background: #ffffff; color: #0f172a; }
+    .btn-small {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    /* Footer */
+    footer { color:#eef; text-align:center; padding: 28px 16px 20px; font-size:.9rem; opacity:.95; }
+    footer em { opacity:.9; }
+
+    /* Hidden sections */
+    .section-hidden {
+      display: none;
+    }
+    
+    /* Progress bar */
+    .progress-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      margin: 12px 0;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+    
+    /* Institutions tags */
+    .institutions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .institution-tag {
+      padding: 4px 10px;
+      background: #e0f2fe;
+      color: var(--primary);
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header class="appbar">
+    <div class="logo">⚖️</div>
+    <div class="titles">
+      <h1>Legal Trainer Chile</h1>
+      <p>Aprende derecho resolviendo casos · Creada por <strong>Juan Salvador Cárcamo</strong></p>
+    </div>
+  </header>
+
+  <main class="app" id="app">
+    <div class="nav-tabs">
+      <div class="nav-tab active" data-tab="case-selection">Casos</div>
+      <div class="nav-tab" data-tab="case-analysis">Análisis</div>
+      <div class="nav-tab" data-tab="resources">Recursos</div>
+    </div>
+
+    <!-- Case Selection Section -->
+    <section id="case-selection-section" class="card">
+      <h3 class="section-title">Selecciona un área de derecho</h3>
+      <div class="case-selection">
+        <div class="case-option" data-area="civil">
+          <h4>Derecho Civil</h4>
+          <p>Actos jurídicos, obligaciones, contratos, responsabilidad civil</p>
+        </div>
+        <div class="case-option" data-area="procesal">
+          <h4>Derecho Procesal</h4>
+          <p>Procedimientos, recursos, acciones judiciales</p>
+        </div>
+        <div class="case-option" data-area="familia">
+          <h4>Derecho de Familia</h4>
+          <p>Matrimonio, filiación, alimentos, bienes familiares</p>
+        </div>
+        <div class="case-option" data-area="sucesiones">
+          <h4>Derecho Sucesorio</h4>
+          <p>Testamentos, herencias, legados</p>
+        </div>
+      </div>
+      
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+      </div>
+      <div style="text-align: center; color: var(--muted); font-size: 0.9rem;">
+        <span id="case-counter">0</span> casos resueltos
+      </div>
+    </section>
+
+    <!-- Case Analysis Section (initially hidden) -->
+    <section id="case-analysis-section" class="section-hidden">
+      <div class="card" id="case-container">
+        <!-- Case content will be loaded here dynamically -->
+      </div>
+
+      <section class="card irac-grid">
+        <h3 class="section-title" style="margin-top:0">Análisis IRAC</h3>
+        <div class="irac-step">
+          <h4>I - Issue (Problema jurídico)</h4>
+          <textarea id="issue" placeholder="¿Cuál es el problema jurídico central?"></textarea>
+        </div>
+        <div class="irac-step">
+          <h4>R - Rule (Regla aplicable)</h4>
+          <textarea id="rule" placeholder="Cita artículos o principios del CC/CPC (p.ej., arts. 1545, 1551 CC)..."></textarea>
+        </div>
+        <div class="irac-step">
+          <h4>A - Application (Aplicación)</h4>
+          <textarea id="application" placeholder="Aplica la regla al caso usando la evidencia seleccionada..."></textarea>
+        </div>
+        <div class="irac-step">
+          <h4>C - Conclusion (Conclusión)</h4>
+          <textarea id="conclusion" placeholder="Formula una conclusión razonada (pago total/parcial, resolución, etc.)..."></textarea>
+        </div>
+        <div id="feedback" class="feedback-container" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <!-- Resources Section (initially hidden) -->
+    <section id="resources-section" class="card section-hidden">
+      <h3 class="section-title">Recursos de Derecho Civil y Procesal Chileno</h3>
+      
+      <h4>Derecho Civil</h4>
+      <ul>
+        <li><strong>Art. 1444 CC:</strong> Elementos de esencia, de naturaleza y accidentales</li>
+        <li><strong>Art. 1445 CC:</strong> Objeto ilícito o contrario a buenas costumbres</li>
+        <li><strong>Art. 1545 CC:</strong> La convención es ley para las partes</li>
+        <li><strong>Art. 1547 CC:</strong> Elementos esenciales del contrato</li>
+        <li><strong>Art. 1551 CC:</strong> Incumplimiento de obligaciones</li>
+        <li><strong>Art. 1682 CC:</strong> Cosas corporales e incorporales</li>
+        <li><strong>Art. 2314 CC:</strong> Responsabilidad extracontractual</li>
+        <li><strong>Art. 728 CC:</strong> Posesión regular e irregular</li>
+      </ul>
+      
+      <h4>Derecho Procesal Civil</h4>
+      <ul>
+        <li><strong>Art. 55 CPC:</strong> Proceso monitorio</li>
+        <li><strong>Art. 254 CPC:</strong> Demanda y sus requisitos</li>
+        <li><strong>Art. 303 CPC:</strong> Prueba documental</li>
+        <li><strong>Art. 434 CPC:</strong> Medios de prueba</li>
+        <li><strong>Art. 170 N°4 CPC:</strong> Excepciones dilatorias</li>
+      </ul>
+      
+      <h4>Principios Fundamentales</h4>
+      <ul>
+        <li>Autonomía de la voluntad</li>
+        <li>Buena fe contractual</li>
+        <li>Responsabilidad por culpa o dolo</li>
+        <li>Protección de la posesión</li>
+        <li>Debido proceso</li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="actionbar">
+    <button class="btn btn-secondary" id="reset-ui">Reiniciar</button>
+    <button class="btn btn-primary" id="btn-evaluate">Evaluar análisis</button>
+    <button class="btn btn-secondary" id="next-case">Siguiente caso</button>
+  </div>
+
+  <footer>
+    © 2025 Legal Trainer Chile — Creada por el profesor Juan Salvador Cárcamo · <em>Revisa siempre la legislación chilena vigente y la jurisprudencia aplicable.</em>
+  </footer>
+
+  <script>
+    // ===============
+    // Datos de instituciones jurídicas
+    // ===============
+    const civilInstitutions = [
+      "Acto jurídico", "Requisitos de existencia", "Requisitos de validez", 
+      "Nulidad absoluta", "Nulidad relativa", "Ineficacias", "Bienes muebles", 
+      "Bienes inmuebles", "Modos de adquirir", "Ocupación", "Tradición", 
+      "Prescripción adquisitiva", "Acción reivindicatoria", "Acción publiciana", 
+      "Obligaciones", "Efectos de las obligaciones", "Responsabilidad contractual", 
+      "Responsabilidad extracontractual", "Compraventa", "Arrendamiento", 
+      "Mandato", "Mutuo", "Depósito", "Fianza", "Derecho de familia", 
+      "Derecho sucesorio", "Testamento", "Herencia", "Legado", "Alimentos"
+    ];
+
+    const proceduralInstitutions = [
+      "Demanda", "Excepciones", "Prueba", "Medios de prueba", "Sentencia", 
+      "Recursos", "Apelación", "Casación", "Ejecución", "Medidas cautelares", 
+      "Proceso monitorio", "Arbitraje", "Mediación", "Competencia", 
+      "Jurisdicción", "Acción civil", "Acción penal", "Proceso sumario", 
+      "Proceso ordinario", "Notificaciones", "Términos procesales", 
+      "Costas procesales", "Recurso de protección", "Recurso de amparo"
+    ];
+
+    // ===============
+    // Generador de casos
+    // ===============
+    function generateRandomCase(area) {
+      // Seleccionar instituciones aleatorias
+      const civilInst1 = civilInstitutions[Math.floor(Math.random() * civilInstitutions.length)];
+      let civilInst2 = civilInstitutions[Math.floor(Math.random() * civilInstitutions.length)];
+      // Asegurarse de que sean diferentes
+      while (civilInst2 === civilInst1) {
+        civilInst2 = civilInstitutions[Math.floor(Math.random() * civilInstitutions.length)];
+      }
+      
+      const procInst1 = proceduralInstitutions[Math.floor(Math.random() * proceduralInstitutions.length)];
+      let procInst2 = proceduralInstitutions[Math.floor(Math.random() * proceduralInstitutions.length)];
+      // Asegurarse de que sean diferentes
+      while (procInst2 === procInst1) {
+        procInst2 = proceduralInstitutions[Math.floor(Math.random() * proceduralInstitutions.length)];
+      }
+      
+      // Títulos de casos por área
+      const civilTitles = [
+        "Contrato Incumplido", "Responsabilidad Extracontractual", "Problema de Posesión", 
+        "Vicio de Consentimiento", "Nulidad de Contrato", "Problema de Dominio", 
+        "Incumplimiento de Obligaciones", "Problema de Límites", "Acción Reivindicatoria",
+        "Compraventa Viciada", "Arrendamiento Disputado", "Obligación de Alimentos"
+      ];
+      
+      const proceduralTitles = [
+        "Proceso Monitorio", "Incidente de Apelación", "Excepción de Incompetencia",
+        "Recurso de Casación", "Medida Cautelar", "Incidente de Prueba",
+        "Notificación Nula", "Término Procesal", "Incidente de Quiebra",
+        "Proceso Ejecutivo", "Recurso de Protección", "Incidente de Alimentos"
+      ];
+      
+      const familyTitles = [
+        "División de Bienes Familiares", "Demanda de Alimentos", "Filiación Disputada",
+        "Cuidado Personal", "Régimen de Visitas", "Nulidad de Matrimonio",
+        "Compensación Económica", "Violencia Intrafamiliar", "Adopción Controversial"
+      ];
+      
+      const successionTitles = [
+        "Herencia Intestada", "Testamento Cuestionado", "Legado Incumplido",
+        "Desheredamiento Ilegal", "Albaceazgo Controversial", "Inventario Omitido",
+        "Petición de Herencia", "Colación Hereditaria", "Sucesión por Representación"
+      ];
+      
+      // Seleccionar título según área
+      let title;
+      let titleArray;
+      
+      switch(area) {
+        case "civil":
+          titleArray = civilTitles;
+          break;
+        case "procesal":
+          titleArray = proceduralTitles;
+          break;
+        case "familia":
+          titleArray = familyTitles;
+          break;
+        case "sucesiones":
+          titleArray = successionTitles;
+          break;
+        default:
+          titleArray = civilTitles;
+      }
+      
+      title = titleArray[Math.floor(Math.random() * titleArray.length)];
+      
+      // Plantillas de casos
+      const caseTemplates = [
+        {
+          description: `<p>Don ${getRandomName()} celebró un contrato de ${getRandomContract()} con Doña ${getRandomName()} por un valor de $${getRandomAmount()}. El contrato establecía como plazo esencial la fecha de ${getRandomDate()}.</p>
+          <p>Una de las partes incumplió lo pactado, alegando ${getRandomExcuse()}. La parte afectada exige el cumplimiento forzado o la resolución del contrato con indemnización de perjuicios.</p>
+          <p><strong>Tu tarea:</strong> Analiza este caso aplicando el método IRAC, considerando las instituciones de <strong>${civilInst1}</strong>, <strong>${civilInst2}</strong>, <strong>${procInst1}</strong> y <strong>${procInst2}</strong>.</p>`,
+          evidences: [
+            { id: "1", icon: "📜", title: "Contrato firmado", description: "Estipula cláusulas esenciales y plazo de ejecución" },
+            { id: "2", icon: "💬", title: "Comunicaciones", description: "Mensajes y correos sobre el incumplimiento" },
+            { id: "3", icon: "👤", title: "Testigos", description: "Personas que presenciaron las negociaciones" },
+            { id: "4", icon: "📊", title: "Informe pericial", description: "Valoración de daños y perjuicios" }
+          ]
+        },
+        {
+          description: `<p>Doña ${getRandomName()} sufrió ${getRandomAccident()} en propiedad de Don ${getRandomName()}, resultando con ${getRandomInjury()}. La víctima alega negligencia del propietario por ${getRandomNegligence()}.</p>
+          <p>El propietario se defiende argumentando ${getRandomDefense()}. La parte afectada demanda indemnización por daños materiales y morales.</p>
+          <p><strong>Tu tarea:</strong> Analiza este caso aplicando el método IRAC, considerando las instituciones de <strong>${civilInst1}</strong>, <strong>${civilInst2}</strong>, <strong>${procInst1}</strong> y <strong>${procInst2}</strong>.</p>`,
+          evidences: [
+            { id: "1", icon: "📸", title: "Fotografías", description: "Del lugar de los hechos y daños sufridos" },
+            { id: "2", icon: "🏥", title: "Informe médico", description: "Detalle de lesiones y tratamiento requerido" },
+            { id: "3", icon: "👁️", title: "Testigos oculares", description: "Personas que presenciaron el accidente" },
+            { id: "4", icon: "📋", title: "Reglamento interno", description: "Normas de seguridad del establecimiento" }
+          ]
+        },
+        {
+          description: `<p>Don ${getRandomName()} reclama la propiedad de un ${getRandomProperty()} que actualmente posee Doña ${getRandomName()}, basándose en ${getRandomClaim()}. El actual poseedor alega derechos por ${getRandomPossessionClaim()}.</p>
+          <p>Ambas partes presentan documentos que avalan sus pretensiones. Se discute la validez de los títulos presentados y la procedencia de la acción intentada.</p>
+          <p><strong>Tu tarea:</strong> Analiza este caso aplicando el método IRAC, considerando las instituciones de <strong>${civilInst1}</strong>, <strong>${civilInst2}</strong>, <strong>${procInst1}</strong> y <strong>${procInst2}</strong>.</p>`,
+          evidences: [
+            { id: "1", icon: "📄", title: "Título de dominio", description: "Documento que acredita la propiedad" },
+            { id: "2", icon: "💡", title: "Cuentas de servicios", description: "A nombre del poseedor actual" },
+            { id: "3", icon: "👵", title: "Testimonios vecinales", description: "Sobre la posesión del bien" },
+            { id: "4", icon: "🗺️", title: "Informe pericial", description: "Sobre linderos y características del bien" }
+          ]
+        }
+      ];
+      
+      // Seleccionar plantilla aleatoria
+      const template = caseTemplates[Math.floor(Math.random() * caseTemplates.length)];
+      
+      return {
+        title: `Caso: ${title}`,
+        description: template.description,
+        evidences: template.evidences,
+        institutions: [civilInst1, civilInst2, procInst1, procInst2],
+        relevantLaws: getRelevantLaws([civilInst1, civilInst2, procInst1, procInst2])
+      };
+    }
+
+    // ===============
+    // Funciones auxiliares
+    // ===============
+    function getRandomName() {
+      const names = ["Juan", "María", "Carlos", "Ana", "Luis", "Claudia", "Roberto", "Sofía", "José", "Elena"];
+      return names[Math.floor(Math.random() * names.length)];
+    }
+    
+    function getRandomContract() {
+      const contracts = ["compraventa", "arrendamiento", "mutuo", "depósito", "mandato", "obra material", "suministro", "fianza"];
+      return contracts[Math.floor(Math.random() * contracts.length)];
+    }
+    
+    function getRandomAmount() {
+      return (Math.floor(Math.random() * 90) + 10) + ".000.000";
+    }
+    
+    function getRandomDate() {
+      const days = ["15 de junio", "30 de julio", "20 de agosto", "10 de septiembre", "5 de octubre", "15 de noviembre"];
+      return days[Math.floor(Math.random() * days.length)];
+    }
+    
+    function getRandomExcuse() {
+      const excuses = ["fuerza mayor", "caso fortuito", "dolo de la contraparte", "vicios ocultos", "cambio de circunstancias", "imposibilidad de ejecución"];
+      return excuses[Math.floor(Math.random() * excuses.length)];
+    }
+    
+    function getRandomAccident() {
+      const accidents = ["una caída", "un accidente", "un daño", "un golpe", "un incendio", "una inundación"];
+      return accidents[Math.floor(Math.random() * accidents.length)];
+    }
+    
+    function getRandomInjury() {
+      const injuries = ["fractura de cadera", "lesiones graves", "conmoción cerebral", "quemaduras", "trauma emocional", "laceraciones múltiples"];
+      return injuries[Math.floor(Math.random() * injuries.length)];
+    }
+    
+    function getRandomNegligence() {
+      const negligences = ["falta de mantención", "piso resbaladizo", "iluminación deficiente", "señalización insuficiente", "estructura defectuosa", "supervisión inadecuada"];
+      return negligences[Math.floor(Math.random() * negligences.length)];
+    }
+    
+    function getRandomDefense() {
+      const defenses = ["culpa exclusiva de la víctima", "hecho de un tercero", "caso fortuito", "ausencia de nexo causal", "falta de diligencia de la víctima", "consentimiento del afectado"];
+      return defenses[Math.floor(Math.random() * defenses.length)];
+    }
+    
+    function getRandomProperty() {
+      const properties = ["inmueble", "vehículo", "obra de arte", "maquinaria", "terreno", "local comercial"];
+      return properties[Math.floor(Math.random() * properties.length)];
+    }
+    
+    function getRandomClaim() {
+      const claims = ["un título de dominio", "usucapión", "una sucesión", "una compraventa", "una donación", "un derecho de herencia"];
+      return claims[Math.floor(Math.random() * claims.length)];
+    }
+    
+    function getRandomPossessionClaim() {
+      const claims = ["posesión regular", "posesión continua", "título válido", "adquisición de buena fe", "prescripción adquisitiva", "tradición"];
+      return claims[Math.floor(Math.random() * claims.length)];
+    }
+    
+    function getRelevantLaws(institutions) {
+      const lawMap = {
+        "Acto jurídico": ["Art. 1444 CC", "Art. 1445 CC"],
+        "Requisitos de existencia": ["Art. 1444 CC", "Art. 1461 CC"],
+        "Requisitos de validez": ["Art. 1445 CC", "Art. 1457 CC", "Art. 1461 CC"],
+        "Nulidad absoluta": ["Art. 1682 CC", "Art. 1683 CC"],
+        "Nulidad relativa": ["Art. 1684 CC", "Art. 1687 CC"],
+        "Responsabilidad contractual": ["Art. 1547 CC", "Art. 1551 CC"],
+        "Responsabilidad extracontractual": ["Art. 2314 CC", "Art. 2329 CC"],
+        "Compraventa": ["Art. 1793 CC", "Art. 1801 CC"],
+        "Arrendamiento": ["Art. 1915 CC", "Art. 1925 CC"],
+        "Mutuo": ["Art. 2196 CC", "Art. 2200 CC"],
+        "Prescripción adquisitiva": ["Art. 2492 CC", "Art. 2502 CC"],
+        "Acción reivindicatoria": ["Art. 889 CC", "Art. 891 CC"],
+        "Demanda": ["Art. 254 CPC", "Art. 255 CPC"],
+        "Excepciones": ["Art. 303 CPC", "Art. 304 CPC"],
+        "Prueba": ["Art. 341 CPC", "Art. 342 CPC"],
+        "Recursos": ["Art. 187 CPC", "Art. 766 CPC"],
+        "Proceso monitorio": ["Art. 55 CPC", "Art. 434 CPC"]
+      };
+      
+      let laws = [];
+      institutions.forEach(inst => {
+        if (lawMap[inst]) {
+          laws = laws.concat(lawMap[inst]);
+        }
+      });
+      
+      // Eliminar duplicados
+      return [...new Set(laws)].slice(0, 4);
+    }
+
+    // ===============
+    // Estado de la aplicación
+    // ===============
+    let currentCase = null;
+    let selectedEvidences = [];
+    let casesSolved = 0;
+    let currentArea = "civil";
+
+    // ===============
+    // Interactividad
+    // ===============
+    function selectEvidence(el) {
+      const id = el.getAttribute('data-id');
+      const idx = selectedEvidences.indexOf(id);
+      if (idx >= 0) { 
+        selectedEvidences.splice(idx,1); 
+        el.classList.remove('selected'); 
+      } else { 
+        selectedEvidences.push(id); 
+        el.classList.add('selected'); 
+      }
+      updateApplicationHint();
+    }
+
+    function updateApplicationHint(){
+      const ta = document.getElementById('application');
+      if (!currentCase) return;
+      
+      let hint = 'Aplica la regla al caso usando la evidencia seleccionada:\n\n';
+      if (selectedEvidences.length === 0) {
+        hint += 'Selecciona evidencias para obtener sugerencias sobre cómo aplicarlas.';
+      } else {
+        if (selectedEvidences.includes('1')) hint += '- El documento contractual es fundamental para determinar derechos y obligaciones.\n';
+        if (selectedEvidences.includes('2')) hint += '- Las comunicaciones pueden revelar intenciones, acuerdos o incumplimientos.\n';
+        if (selectedEvidences.includes('3')) hint += '- Los testimonios pueden acreditar hechos controvertidos o circunstancias relevantes.\n';
+        if (selectedEvidences.includes('4')) hint += '- Los informes periciales aportan technicalidad y valoración profesional.\n';
+      }
+      ta.placeholder = hint;
+    }
+
+    function showFeedback(message, positive){
+      const box = document.getElementById('feedback');
+      box.innerHTML = message;
+      box.className = positive ? 'feedback-container feedback-positive' : 'feedback-container feedback-negative';
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function evaluate(){
+      if (!currentCase) {
+        showFeedback('Por favor, selecciona un caso primero.', false);
+        return;
+      }
+      
+      const issue = document.getElementById('issue').value.trim();
+      const rule = document.getElementById('rule').value.trim();
+      const app  = document.getElementById('application').value.trim();
+      const concl= document.getElementById('conclusion').value.trim();
+
+      if(!issue || !rule || !app || !concl){
+        showFeedback('Por favor, completa todos los campos del análisis IRAC.', false); 
+        return;
+      }
+
+      let score = 0, msg = '';
+      
+      // Evaluación general
+      if (issue.length > 20) { 
+        score+=10; 
+        msg+='<p>✅ Problema jurídico bien identificado.</p>'; 
+      } else { 
+        msg+='<p>❌ El problema jurídico debe ser más específico y detallado.</p>'; 
+      }
+
+      // Verificar citación de normas chilenas
+      const hasChileanLaw = /(art(í|i)culo|art\.?|c(ó|o)digo|cc|cpc|ley\s+chilena)/i.test(rule);
+      
+      if (hasChileanLaw) { 
+        score+=15; 
+        msg+='<p>✅ Buen uso de normas jurídicas chilenas.</p>'; 
+      } else { 
+        msg+='<p>❌ Debes citar normas del derecho chileno aplicables al caso.</p>'; 
+      }
+
+      // Verificar aplicación con evidencia
+      if (app.length > 50 && selectedEvidences.length > 0) { 
+        score+=15; 
+        msg+='<p>✅ Aplicas la regla usando la evidencia seleccionada.</p>'; 
+      } else if (app.length > 30) { 
+        score+=10; 
+        msg+='<p>⚠️ Aplicas la regla pero podrías usar más la evidencia seleccionada.</p>'; 
+      } else { 
+        msg+='<p>❌ Profundiza la aplicación y usa la evidencia seleccionada.</p>'; 
+      }
+
+      // Verificar conclusión
+      if (concl.length > 30) { 
+        score+=15; 
+        msg+='<p>✅ Conclusión bien fundamentada.</p>'; 
+      } else if (concl.length > 15) { 
+        score+=10; 
+        msg+='<p>⚠️ Conclusión presente pero podría ser más específica.</p>'; 
+      } else { 
+        msg+='<p>❌ La conclusión debe ser más desarrollada y específica.</p>'; 
+      }
+
+      const positive = score >= 40;
+      const percentage = Math.min(100, Math.round((score / 55) * 100));
+      
+      // Incrementar contador si es una evaluación positiva
+      if (positive) {
+        casesSolved++;
+        document.getElementById('case-counter').textContent = casesSolved;
+        document.getElementById('progress-fill').style.width = `${Math.min(100, casesSolved * 10)}%`;
+      }
+      
+      showFeedback(`
+        <h4>${positive ? '¡Excelente análisis!' : 'Puede mejorar'} (${percentage}%)</h4>
+        <p>Puntuación: ${score}/55 puntos</p>
+        ${msg}
+        <p><strong>Recomendación:</strong> ${positive ? 'Continúa con este nivel de análisis.' : 'Revisa los aspectos señalados y mejora tu argumentación.'}</p>
+      `, positive);
+    }
+
+    function resetUI(){
+      selectedEvidences = [];
+      document.querySelectorAll('.evidence-item').forEach(el => el.classList.remove('selected'));
+      document.querySelectorAll('textarea').forEach(t => t.value = '');
+      document.getElementById('feedback').style.display = 'none';
+      updateApplicationHint();
+    }
+
+    function loadCase(area = "civil") {
+      currentArea = area;
+      currentCase = generateRandomCase(area);
+      
+      // Construir HTML del caso
+      let evidenceHTML = '';
+      currentCase.evidences.forEach(evidence => {
+        evidenceHTML += `
+          <div class="evidence-item" data-id="${evidence.id}">
+            <div class="ico">${evidence.icon}</div>
+            <div><strong>${evidence.title}</strong><p>${evidence.description}</p></div>
+          </div>
+        `;
+      });
+      
+      // Crear etiquetas de instituciones
+      let institutionsHTML = '';
+      currentCase.institutions.forEach(inst => {
+        institutionsHTML += `<span class="institution-tag">${inst}</span>`;
+      });
+      
+      const caseHTML = `
+        <div class="case-title">${currentCase.title}</div>
+        <div class="case-description">${currentCase.description}</div>
+        
+        <div class="section-title">Instituciones jurídicas involucradas</div>
+        <div class="institutions">
+          ${institutionsHTML}
+        </div>
+        
+        <h4 class="section-title">Evidencia disponible</h4>
+        <div class="evidence-container" id="evidence-list">
+          ${evidenceHTML}
+        </div>
+        <div class="section-title">Normas relevantes: ${currentCase.relevantLaws.join(', ')}</div>
+      `;
+      
+      document.getElementById('case-container').innerHTML = caseHTML;
+      resetUI();
+      
+      // Agregar event listeners a las nuevas evidencias
+      document.getElementById('evidence-list').addEventListener('click', (e) => {
+        const item = e.target.closest('.evidence-item');
+        if(item) selectEvidence(item);
+      });
+      
+      // Mostrar sección de análisis
+      showSection('case-analysis');
+    }
+
+    function showSection(sectionId) {
+      // Ocultar todas las secciones
+      document.getElementById('case-selection-section').classList.add('section-hidden');
+      document.getElementById('case-analysis-section').classList.add('section-hidden');
+      document.getElementById('resources-section').classList.add('section-hidden');
+      
+      // Desactivar todas las pestañas
+      document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+      
+      // Mostrar la sección solicitada y activar su pestaña
+      document.getElementById(`${sectionId}-section`).classList.remove('section-hidden');
+      document.querySelector(`.nav-tab[data-tab="${sectionId}"]`).classList.add('active');
+    }
+
+    function goBackToCases() {
+      showSection('case-selection');
+      currentCase = null;
+      resetUI();
+    }
+
+    function loadNextCase() {
+      loadCase(currentArea);
+    }
+
+    // Inicialización
+    document.addEventListener('DOMContentLoaded', () => {
+      // Configurar event listeners
+      document.getElementById('btn-evaluate').addEventListener('click', evaluate);
+      document.getElementById('reset-ui').addEventListener('click', resetUI);
+      document.getElementById('next-case').addEventListener('click', loadNextCase);
+      
+      // Configurar navegación por pestañas
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          showSection(tab.getAttribute('data-tab'));
+        });
+      });
+      
+      // Configurar selección de áreas
+      document.querySelectorAll('.case-option').forEach(option => {
+        option.addEventListener('click', () => {
+          loadCase(option.getAttribute('data-area'));
+        });
+      });
+    });
+  </script>
+</body>
+</html>
